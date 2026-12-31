@@ -13,8 +13,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import com.google.android.material.button.MaterialButton;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -30,15 +28,6 @@ public class StatsFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
         View v = inflater.inflate(R.layout.fragment_stats, container, false);
         storage = new Storage(requireContext());
-
-        MaterialButton checkButton = v.findViewById(R.id.check_updates_button);
-        checkButton.setOnClickListener(w ->
-                UpdateManager.checkAsync(requireActivity(), false, null));
-
-        TextView versionText = v.findViewById(R.id.version_text);
-        versionText.setText(getString(R.string.app_name) + " v" + UpdateManager.currentVersion(requireContext())
-                + " · " + UpdateManager.GITHUB_REPO);
-
         refresh();
         return v;
     }
@@ -109,18 +98,18 @@ public class StatsFragment extends Fragment {
             label.setText(getString(R.string.day_format, date, r.done, r.total) + " (" + pct + "%)");
             label.setTextColor(getResources().getColor(R.color.text_primary));
             label.setTextSize(14f);
-            label.setPadding(0, 8, 0, 2);
+            label.setPadding(0, (i == 0 ? 0 : dp(6)), 0, dp(4));
             historyContainer.addView(label);
 
             ProgressBar bar = new ProgressBar(requireContext(), null, android.R.attr.progressBarStyleHorizontal);
             bar.setMax(100);
             bar.setProgress(pct);
             if (bar.getProgressDrawable() != null) {
-                bar.getProgressDrawable().setTint(getResources().getColor(R.color.green_600));
+                bar.getProgressDrawable().setTint(getResources().getColor(R.color.blue_600));
             }
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, dp(8));
-            lp.bottomMargin = dp(6);
+            lp.bottomMargin = (i == limit - 1) ? 0 : dp(10);
             bar.setLayoutParams(lp);
             historyContainer.addView(bar);
         }

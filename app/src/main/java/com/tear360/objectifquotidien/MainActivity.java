@@ -10,6 +10,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 public class MainActivity extends AppCompatActivity {
     private TodayFragment todayFragment;
     private StatsFragment statsFragment;
+    private SettingsFragment settingsFragment;
     private Fragment current;
 
     @Override
@@ -19,6 +20,7 @@ public class MainActivity extends AppCompatActivity {
 
         todayFragment = new TodayFragment();
         statsFragment = new StatsFragment();
+        settingsFragment = new SettingsFragment();
         current = todayFragment;
         getSupportFragmentManager().beginTransaction()
                 .replace(R.id.content_frame, todayFragment)
@@ -32,6 +34,9 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             } else if (id == R.id.nav_stats) {
                 showFragment(statsFragment);
+                return true;
+            } else if (id == R.id.nav_settings) {
+                showFragment(settingsFragment);
                 return true;
             }
             return false;

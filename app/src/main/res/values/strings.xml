@@ -1,15 +1,18 @@
-<resources>
+﻿<resources>
     <string name="app_name">Objectif Quotidien</string>
-    <string name="tab_today">Aujourd\'hui</string>
+    <string name="tab_today">Objectifs</string>
     <string name="tab_stats">Stats</string>
+    <string name="tab_settings">Réglages</string>
     <string name="add_task">Ajouter un objectif</string>
-    <string name="task_hint">Nouvel objectif (ex: Marcher 20 min)</string>
+    <string name="task_hint">Ex : Marcher 20 min, Lire 10 pages…</string>
     <string name="add">Ajouter</string>
     <string name="cancel">Annuler</string>
     <string name="delete">Supprimer</string>
     <string name="delete_confirm">Supprimer cet objectif ?</string>
-    <string name="empty_tasks">Aucun objectif pour l\'instant.\nAppuie sur + pour en ajouter un.</string>
+    <string name="empty_tasks">Aucun objectif pour l\'instant.\nAppuie sur le bouton + pour commencer.</string>
     <string name="today_progress">Progression du jour</string>
+    <string name="today_section">Mes objectifs du jour</string>
+    <string name="today_subtitle">Coche ce que tu as accompli aujourd\'hui.</string>
     <string name="check_updates">Vérifier les mises à jour</string>
     <string name="update_available">Mise à jour disponible</string>
     <string name="update_message">Une nouvelle version (%1$s) est disponible. Version actuelle : %2$s.\n\nVoulez-vous la télécharger et l\'installer ?</string>
@@ -21,17 +24,28 @@
     <string name="downloading_update">Téléchargement de la mise à jour...</string>
     <string name="download_failed">Échec du téléchargement de la mise à jour.</string>
     <string name="install_prompt">Ouvre le fichier téléchargé pour installer la mise à jour.</string>
-    <string name="stats_title">Tes statistiques</string>
+    <string name="stats_title">Statistiques</string>
+    <string name="stats_subtitle">Suis ta régularité au fil du temps.</string>
+    <string name="stats_overview">Vue d\'ensemble</string>
     <string name="stats_today">Aujourd\'hui</string>
     <string name="stats_7days">7 derniers jours</string>
     <string name="stats_30days">30 derniers jours</string>
     <string name="stats_streak">Série en cours</string>
     <string name="stats_best_streak">Meilleure série</string>
-    <string name="stats_total_done">Objectifs cochés (total)</string>
+    <string name="stats_total_done">Objectifs cochés</string>
     <string name="stats_days_perfect">Jours parfaits</string>
     <string name="stats_history">Historique récent</string>
     <string name="no_stats">Coche des objectifs pour voir tes stats ici.</string>
     <string name="day_format">%1$s : %2$d/%3$d</string>
     <string name="percent_format">%1$d%%</string>
-    <string name="days_format">%1$d jour(s)</string>
+    <string name="days_format">%1$d j</string>
+    <string name="settings_title">Réglages</string>
+    <string name="settings_subtitle">Application et mises à jour.</string>
+    <string name="section_app">Application</string>
+    <string name="section_updates">Mises à jour</string>
+    <string name="section_about">À propos</string>
+    <string name="version_label">Version installée</string>
+    <string name="repo_label">Dépôt GitHub</string>
+    <string name="update_hint">Les mises à jour sont vérifiées automatiquement au lancement (1 fois toutes les 6 h). Tu peux aussi vérifier manuellement.</string>
+    <string name="about_text">Objectif Quotidien t\'aide à tenir tes habitudes, un jour à la fois.</string>
 </resources>

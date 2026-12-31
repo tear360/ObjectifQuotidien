@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp"
+        android:padding="20dp"
         android:paddingBottom="32dp">
 
         <TextView
@@ -17,16 +17,36 @@
             android:layout_height="wrap_content"
             android:text="@string/stats_title"
             android:textColor="@color/text_primary"
-            android:textSize="24sp"
+            android:textSize="28sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/stats_subtitle"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/stats_overview"
+            android:textColor="@color/blue_800"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.05" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="10dp"
             app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            app:cardBackgroundColor="@color/card">
+            app:cardElevation="0dp"
+            app:strokeColor="@color/divider"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="@color/white">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -39,30 +59,42 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/text_primary"
-                    android:textSize="16sp" />
+                    android:textSize="15sp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="12dp"
+                    android:background="@color/divider" />
 
                 <TextView
                     android:id="@+id/stat_7days"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
                     android:textColor="@color/text_primary"
-                    android:textSize="16sp" />
+                    android:textSize="15sp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="12dp"
+                    android:background="@color/divider" />
 
                 <TextView
                     android:id="@+id/stat_30days"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
                     android:textColor="@color/text_primary"
-                    android:textSize="16sp" />
+                    android:textSize="15sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <GridLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="12dp"
             android:columnCount="2"
             android:rowCount="2"
             android:alignmentMode="alignMargins"
@@ -74,8 +106,10 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 app:cardCornerRadius="14dp"
-                app:cardElevation="1dp"
-                app:cardBackgroundColor="@color/card">
+                app:cardElevation="0dp"
+                app:strokeColor="@color/divider"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="@color/white">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -83,9 +117,10 @@
                     android:padding="16dp">
                     <TextView android:id="@+id/stat_streak"
                         android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:textColor="@color/green_800" android:textSize="22sp" android:textStyle="bold" />
+                        android:textColor="@color/blue_600" android:textSize="24sp" android:textStyle="bold" />
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:text="@string/stats_streak" android:textColor="@color/text_secondary" android:textSize="13sp" />
+                        android:layout_marginTop="2dp"
+                        android:text="@string/stats_streak" android:textColor="@color/text_secondary" android:textSize="12sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -94,8 +129,10 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 app:cardCornerRadius="14dp"
-                app:cardElevation="1dp"
-                app:cardBackgroundColor="@color/card">
+                app:cardElevation="0dp"
+                app:strokeColor="@color/divider"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="@color/white">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -103,9 +140,10 @@
                     android:padding="16dp">
                     <TextView android:id="@+id/stat_best_streak"
                         android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:textColor="@color/amber_700" android:textSize="22sp" android:textStyle="bold" />
+                        android:textColor="@color/blue_800" android:textSize="24sp" android:textStyle="bold" />
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:text="@string/stats_best_streak" android:textColor="@color/text_secondary" android:textSize="13sp" />
+                        android:layout_marginTop="2dp"
+                        android:text="@string/stats_best_streak" android:textColor="@color/text_secondary" android:textSize="12sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -114,8 +152,10 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 app:cardCornerRadius="14dp"
-                app:cardElevation="1dp"
-                app:cardBackgroundColor="@color/card">
+                app:cardElevation="0dp"
+                app:strokeColor="@color/divider"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="@color/white">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -123,9 +163,10 @@
                     android:padding="16dp">
                     <TextView android:id="@+id/stat_total_done"
                         android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold" />
+                        android:textColor="@color/text_primary" android:textSize="24sp" android:textStyle="bold" />
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:text="@string/stats_total_done" android:textColor="@color/text_secondary" android:textSize="13sp" />
+                        android:layout_marginTop="2dp"
+                        android:text="@string/stats_total_done" android:textColor="@color/text_secondary" android:textSize="12sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -134,8 +175,10 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 app:cardCornerRadius="14dp"
-                app:cardElevation="1dp"
-                app:cardBackgroundColor="@color/card">
+                app:cardElevation="0dp"
+                app:strokeColor="@color/divider"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="@color/white">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -143,9 +186,10 @@
                     android:padding="16dp">
                     <TextView android:id="@+id/stat_perfect_days"
                         android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold" />
+                        android:textColor="@color/text_primary" android:textSize="24sp" android:textStyle="bold" />
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:text="@string/stats_days_perfect" android:textColor="@color/text_secondary" android:textSize="13sp" />
+                        android:layout_marginTop="2dp"
+                        android:text="@string/stats_days_perfect" android:textColor="@color/text_secondary" android:textSize="12sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </GridLayout>
@@ -153,36 +197,31 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="24dp"
             android:text="@string/stats_history"
-            android:textColor="@color/text_primary"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:textColor="@color/blue_800"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.05" />
 
-        <LinearLayout
-            android:id="@+id/history_container"
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:orientation="vertical" />
+            android:layout_marginBottom="24dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/divider"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="@color/white">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/check_updates_button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/check_updates"
-            android:textAllCaps="false"
-            app:icon="@drawable/ic_update"
-            app:cornerRadius="12dp" />
+            <LinearLayout
+                android:id="@+id/history_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp" />
+        </com.google.android.material.card.MaterialCardView>
 
-        <TextView
-            android:id="@+id/version_text"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
     </LinearLayout>
 </ScrollView>
