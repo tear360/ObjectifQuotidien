@@ -1,22 +1,24 @@
 package com.tear360.objectifquotidien;
 
 import android.app.AlertDialog;
+import android.graphics.Paint;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.button.MaterialButton;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -26,13 +28,12 @@ import java.util.Locale;
 public class TodayFragment extends Fragment {
     private Storage storage;
     private String today;
-    private RecyclerView recycler;
+    private LinearLayout tasksContainer;
     private TextView emptyText;
     private TextView dateText;
     private TextView progressPercent;
     private TextView progressCount;
     private ProgressBar progressBar;
-    private TaskAdapter adapter;
 
     @Nullable
     @Override
@@ -47,12 +48,11 @@ public class TodayFragment extends Fragment {
         progressCount = v.findViewById(R.id.progress_count);
         progressBar = v.findViewById(R.id.progress_bar);
         emptyText = v.findViewById(R.id.empty_text);
-        recycler = v.findViewById(R.id.tasks_recycler);
-        recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
+        tasksContainer = v.findViewById(R.id.tasks_container);
 
         dateText.setText(new SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRENCH).format(new Date()));
 
-        FloatingActionButton addButton = v.findViewById(R.id.add_button);
+        MaterialButton addButton = v.findViewById(R.id.add_button);
         addButton.setOnClickListener(w -> showAddDialog());
 
         refresh();
@@ -66,51 +66,71 @@ public class TodayFragment extends Fragment {
             String now = Storage.today();
             if (!now.equals(today)) {
                 today = now;
-                dateText.setText(new SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRENCH).format(new Date()));
+                if (dateText != null) {
+                    dateText.setText(new SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRENCH).format(new Date()));
+                }
             }
             refresh();
         }
     }
 
     public void refresh() {
+        if (getView() == null || !isAdded()) return;
         List<Storage.Task> tasks = storage.getTasks();
         int done = 0;
         for (Storage.Task t : tasks) if (t.isDone(today)) done++;
         int percent = tasks.isEmpty() ? 0 : (done * 100) / tasks.size();
         progressBar.setProgress(percent);
         progressPercent.setText(getString(R.string.percent_format, percent));
-        progressCount.setText(done + " / " + tasks.size());
+        progressCount.setText(done + " / " + tasks.size() + " objectif" + (tasks.size() > 1 ? "s" : ""));
         emptyText.setVisibility(tasks.isEmpty() ? View.VISIBLE : View.GONE);
-        recycler.setVisibility(tasks.isEmpty() ? View.GONE : View.VISIBLE);
+        tasksContainer.removeAllViews();
 
-        adapter = new TaskAdapter(tasks, today, new TaskAdapter.Listener() {
-            @Override
-            public void onToggle(Storage.Task task, boolean checked) {
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        for (Storage.Task task : tasks) {
+            View row = inflater.inflate(R.layout.item_task, tasksContainer, false);
+            CheckBox checkbox = row.findViewById(R.id.task_checkbox);
+            TextView title = row.findViewById(R.id.task_title);
+            ImageButton delete = row.findViewById(R.id.delete_button);
+
+            checkbox.setChecked(task.isDone(today));
+            title.setText(task.title);
+            applyDoneStyle(title, checkbox.isChecked());
+
+            checkbox.setOnCheckedChangeListener((button, checked) -> {
                 storage.toggleTask(task.id, today, checked);
+                applyDoneStyle(title, checked);
                 refresh();
-            }
+            });
+            delete.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.delete)
+                    .setMessage(R.string.delete_confirm)
+                    .setPositiveButton(R.string.delete, (d, w) -> {
+                        storage.deleteTask(task.id);
+                        refresh();
+                    })
+                    .setNegativeButton(R.string.cancel, null)
+                    .show());
 
-            @Override
-            public void onDelete(Storage.Task task) {
-                new AlertDialog.Builder(requireContext())
-                        .setTitle(R.string.delete)
-                        .setMessage(R.string.delete_confirm)
-                        .setPositiveButton(R.string.delete, (d, w) -> {
-                            storage.deleteTask(task.id);
-                            refresh();
-                        })
-                        .setNegativeButton(R.string.cancel, null)
-                        .show();
-            }
-        });
-        recycler.setAdapter(adapter);
+            tasksContainer.addView(row);
+        }
+    }
+
+    private void applyDoneStyle(TextView title, boolean done) {
+        if (done) {
+            title.setPaintFlags(title.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            title.setAlpha(0.55f);
+        } else {
+            title.setPaintFlags(title.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG));
+            title.setAlpha(1f);
+        }
     }
 
     private void showAddDialog() {
         EditText input = new EditText(requireContext());
         input.setHint(R.string.task_hint);
         input.setSingleLine(true);
-        input.setPadding(48, 24, 48, 24);
+        input.setPadding(48, 32, 48, 16);
 
         new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.add_task)

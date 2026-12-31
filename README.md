@@ -15,7 +15,7 @@ Application Android (APK) pour suivre ses objectifs quotidiens, avec une mise à
   - Historique des 14 derniers jours
   - Bouton « Vérifier les mises à jour » + numéro de version
 - **Auto-mise à jour**
-  - Vérification automatique au lancement (max 1 fois toutes les 6 h) de `https://api.github.com/repos/tear360/ObjectifQuotidien/releases/latest`
+  - Vérification automatique à chaque lancement de `https://api.github.com/repos/tear360/ObjectifQuotidien/releases/latest`
   - Comparaison du `tag_name` (ex. `v1.1.0`) avec la version installée
   - Téléchargement de l'asset `.apk` et lancement de l'installateur Android via `FileProvider`
   - Nécessite l'autorisation « Installer des applications inconnues » (Android 8+)

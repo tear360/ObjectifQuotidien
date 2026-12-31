@@ -46,6 +46,6 @@
     <string name="section_about">À propos</string>
     <string name="version_label">Version installée</string>
     <string name="repo_label">Dépôt GitHub</string>
-    <string name="update_hint">Les mises à jour sont vérifiées automatiquement au lancement (1 fois toutes les 6 h). Tu peux aussi vérifier manuellement.</string>
+    <string name="update_hint">Les mises à jour sont vérifiées automatiquement à chaque lancement. Tu peux aussi vérifier manuellement.</string>
     <string name="about_text">Objectif Quotidien t\'aide à tenir tes habitudes, un jour à la fois.</string>
 </resources>

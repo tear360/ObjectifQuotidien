@@ -32,21 +32,33 @@ import java.util.Locale;
  * and downloads/installs the APK asset when a newer version is available.
  */
 public class UpdateManager {
-    // TODO: set to the owner/repo of this app's GitHub repository
     public static final String GITHUB_REPO = "tear360/ObjectifQuotidien";
     private static final String RELEASES_API = "https://api.github.com/repos/" + GITHUB_REPO + "/releases/latest";
     private static final int CONNECT_TIMEOUT = 8000;
     private static final int READ_TIMEOUT = 15000;
 
+    public static final int RESULT_ERROR = -1;
+    public static final int RESULT_UP_TO_DATE = 0;
+    public static final int RESULT_UPDATE = 1;
+
     public static class ReleaseInfo {
         public String version;
         public String apkUrl;
         public String notes;
-        public int versionCode;
+    }
+
+    public static class CheckResult {
+        public final int status;
+        public final ReleaseInfo release;
+
+        CheckResult(int status, ReleaseInfo release) {
+            this.status = status;
+            this.release = release;
+        }
     }
 
     public interface CheckCallback {
-        void onResult(ReleaseInfo update); // null if up to date or failed
+        void onResult(CheckResult result);
     }
 
     public static String currentVersion(Context ctx) {
@@ -58,17 +70,8 @@ public class UpdateManager {
         }
     }
 
-    public static int currentVersionCode(Context ctx) {
-        try {
-            PackageInfo pi = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0);
-            return pi.versionCode;
-        } catch (PackageManager.NameNotFoundException e) {
-            return 0;
-        }
-    }
-
-    /** Call from a background thread. Returns ReleaseInfo if a newer version exists, else null. */
-    public static ReleaseInfo checkForUpdate(Context ctx) {
+    /** Call from a background thread. */
+    public static CheckResult checkForUpdate(Context ctx) {
         HttpURLConnection conn = null;
         try {
             conn = (HttpURLConnection) new URL(RELEASES_API).openConnection();
@@ -77,11 +80,14 @@ public class UpdateManager {
             conn.setConnectTimeout(CONNECT_TIMEOUT);
             conn.setReadTimeout(READ_TIMEOUT);
 
-            if (conn.getResponseCode() != 200) return null;
+            int code = conn.getResponseCode();
+            if (code != 200) return new CheckResult(RESULT_ERROR, null);
 
+            InputStream in = code == 200 ? conn.getInputStream() : conn.getErrorStream();
+            if (in == null) return new CheckResult(RESULT_ERROR, null);
             String body;
-            try (InputStream in = conn.getInputStream();
-                 BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+            try (InputStream stream = in;
+                 BufferedReader r = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
                 StringBuilder sb = new StringBuilder();
                 String line;
                 while ((line = r.readLine()) != null) sb.append(line);
@@ -89,12 +95,16 @@ public class UpdateManager {
             }
 
             JSONObject release = new JSONObject(body);
-            if (release.optBoolean("draft") || release.optBoolean("prerelease")) return null;
+            if (release.optBoolean("draft") || release.optBoolean("prerelease")) {
+                return new CheckResult(RESULT_UP_TO_DATE, null);
+            }
 
             String tag = release.optString("tag_name", "");
             String version = tag.startsWith("v") ? tag.substring(1) : tag;
-            if (version.isEmpty()) return null;
-            if (!isNewer(version, currentVersion(ctx))) return null;
+            if (version.isEmpty()) return new CheckResult(RESULT_ERROR, null);
+            if (!isNewer(version, currentVersion(ctx))) {
+                return new CheckResult(RESULT_UP_TO_DATE, null);
+            }
 
             ReleaseInfo info = new ReleaseInfo();
             info.version = version;
@@ -110,10 +120,13 @@ public class UpdateManager {
                     }
                 }
             }
-            return (info.apkUrl == null || info.apkUrl.isEmpty()) ? null : info;
+            if (info.apkUrl == null || info.apkUrl.isEmpty()) {
+                return new CheckResult(RESULT_ERROR, null);
+            }
+            return new CheckResult(RESULT_UPDATE, info);
         } catch (Exception e) {
             e.printStackTrace();
-            return null;
+            return new CheckResult(RESULT_ERROR, null);
         } finally {
             if (conn != null) conn.disconnect();
         }
@@ -139,19 +152,23 @@ public class UpdateManager {
         }
     }
 
-    /** Async check; silently ignores failures when silent=true. */
+    /** Async check; always shows the update dialog when an update exists. */
     public static void checkAsync(Activity activity, boolean silent, CheckCallback callback) {
         new Thread(() -> {
-            ReleaseInfo info = checkForUpdate(activity.getApplicationContext());
+            CheckResult result = checkForUpdate(activity.getApplicationContext());
             new Handler(Looper.getMainLooper()).post(() -> {
-                if (info != null) {
-                    showUpdateDialog(activity, info);
+                if (result.status == RESULT_UPDATE) {
+                    showUpdateDialog(activity, result.release);
                 } else if (!silent) {
-                    Toast.makeText(activity, String.format(Locale.getDefault(),
-                            activity.getString(R.string.already_latest), currentVersion(activity)),
-                            Toast.LENGTH_SHORT).show();
+                    if (result.status == RESULT_ERROR) {
+                        Toast.makeText(activity, R.string.update_check_failed, Toast.LENGTH_LONG).show();
+                    } else {
+                        Toast.makeText(activity, String.format(Locale.getDefault(),
+                                activity.getString(R.string.already_latest), currentVersion(activity)),
+                                Toast.LENGTH_SHORT).show();
+                    }
                 }
-                if (callback != null) callback.onResult(info);
+                if (callback != null) callback.onResult(result);
             });
         }).start();
     }
@@ -192,7 +209,8 @@ public class UpdateManager {
                 conn.setReadTimeout(60000);
                 conn.setInstanceFollowRedirects(true);
 
-                if (conn.getResponseCode() != 200) throw new Exception("HTTP " + conn.getResponseCode());
+                int code = conn.getResponseCode();
+                if (code != 200) throw new Exception("HTTP " + code);
 
                 try (InputStream in = conn.getInputStream(); FileOutputStream out = new FileOutputStream(apk)) {
                     byte[] buf = new byte[8192];
@@ -231,12 +249,8 @@ public class UpdateManager {
         }
     }
 
-    /** Automatic check on launch, at most once every 6 hours. */
+    /** Check on every app launch so a new release is never missed. */
     public static void autoCheck(Activity activity) {
-        Storage s = new Storage(activity);
-        long now = System.currentTimeMillis();
-        if (now - s.getLastUpdateCheck() < 6 * 60 * 60 * 1000L) return;
-        s.setLastUpdateCheck(now);
         checkAsync(activity, true, null);
     }
 }
