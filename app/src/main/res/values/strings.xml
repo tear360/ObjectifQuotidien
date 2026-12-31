@@ -1,0 +1,37 @@
+<resources>
+    <string name="app_name">Objectif Quotidien</string>
+    <string name="tab_today">Aujourd\'hui</string>
+    <string name="tab_stats">Stats</string>
+    <string name="add_task">Ajouter un objectif</string>
+    <string name="task_hint">Nouvel objectif (ex: Marcher 20 min)</string>
+    <string name="add">Ajouter</string>
+    <string name="cancel">Annuler</string>
+    <string name="delete">Supprimer</string>
+    <string name="delete_confirm">Supprimer cet objectif ?</string>
+    <string name="empty_tasks">Aucun objectif pour l\'instant.\nAppuie sur + pour en ajouter un.</string>
+    <string name="today_progress">Progression du jour</string>
+    <string name="check_updates">Vérifier les mises à jour</string>
+    <string name="update_available">Mise à jour disponible</string>
+    <string name="update_message">Une nouvelle version (%1$s) est disponible. Version actuelle : %2$s.\n\nVoulez-vous la télécharger et l\'installer ?</string>
+    <string name="download">Télécharger</string>
+    <string name="later">Plus tard</string>
+    <string name="no_update">Aucune mise à jour disponible</string>
+    <string name="already_latest">Tu as déjà la dernière version (%1$s).</string>
+    <string name="update_check_failed">Impossible de vérifier les mises à jour.</string>
+    <string name="downloading_update">Téléchargement de la mise à jour...</string>
+    <string name="download_failed">Échec du téléchargement de la mise à jour.</string>
+    <string name="install_prompt">Ouvre le fichier téléchargé pour installer la mise à jour.</string>
+    <string name="stats_title">Tes statistiques</string>
+    <string name="stats_today">Aujourd\'hui</string>
+    <string name="stats_7days">7 derniers jours</string>
+    <string name="stats_30days">30 derniers jours</string>
+    <string name="stats_streak">Série en cours</string>
+    <string name="stats_best_streak">Meilleure série</string>
+    <string name="stats_total_done">Objectifs cochés (total)</string>
+    <string name="stats_days_perfect">Jours parfaits</string>
+    <string name="stats_history">Historique récent</string>
+    <string name="no_stats">Coche des objectifs pour voir tes stats ici.</string>
+    <string name="day_format">%1$s : %2$d/%3$d</string>
+    <string name="percent_format">%1$d%%</string>
+    <string name="days_format">%1$d jour(s)</string>
+</resources>
