@@ -153,12 +153,15 @@ public class Storage {
         Map<String, DayRecord> map = new LinkedHashMap<>();
         try {
             JSONObject obj = new JSONObject(prefs.getString(KEY_HISTORY, "{}"));
-            for (int i = 0; i < obj.names().length(); i++) {
-                String key = obj.names().getString(i);
-                JSONObject v = obj.getJSONObject(key);
-                map.put(key, new DayRecord(v.optInt("total", 0), v.optInt("done", 0)));
+            JSONArray names = obj.names();
+            if (names != null) {
+                for (int i = 0; i < names.length(); i++) {
+                    String key = names.getString(i);
+                    JSONObject v = obj.getJSONObject(key);
+                    map.put(key, new DayRecord(v.optInt("total", 0), v.optInt("done", 0)));
+                }
             }
-        } catch (JSONException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return map;

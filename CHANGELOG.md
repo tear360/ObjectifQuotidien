@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.2.1
+- Correction du crash au démarrage de la v1.1.0 (`ClassCastException` sur le bouton d'ajout)
+- Correction d'un crash potentiel dans l'onglet Stats lors du premier lancement (historique vide)
+- Tests complets sur émulateur : ajout/cochage d'objectif, navigation entre les 3 onglets
+
 ## v1.2.0
 - Correction de l'auto-mise à jour : vérification à **chaque lancement** (plus de blocage de 6 h après une premiere ouverture)
 - Meilleur retour en cas d'erreur réseau lors d'une vérification manuelle

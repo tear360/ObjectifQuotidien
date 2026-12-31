@@ -195,7 +195,9 @@ public class UpdateManager {
         new Thread(() -> {
             HttpURLConnection conn = null;
             try {
-                File dir = new File(activity.getExternalCacheDir(), "updates");
+                File base = activity.getExternalCacheDir();
+                if (base == null) base = activity.getCacheDir();
+                File dir = new File(base, "updates");
                 if (!dir.exists() && !dir.mkdirs()) {
                     dir = new File(activity.getCacheDir(), "updates");
                     dir.mkdirs();
