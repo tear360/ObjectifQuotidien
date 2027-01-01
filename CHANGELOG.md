@@ -1,5 +1,8 @@
 ﻿# Changelog
 
+## v2.0.1
+- Nouvelle icône d'application : check rond blanc sur fond bleu, plus propre
+
 ## v2.0.0
 - Refonte complète de l'interface en thème sombre (Material 3, fond noir, accents bleus)
 - Onglet « Aujourd'hui » : carte résumé bleu foncé avec anneau de progression, date, compteur, liste des tâches à cocher

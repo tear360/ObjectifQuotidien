@@ -9,6 +9,7 @@
     <color name="blue_accent">#7CB4F5</color>
     <color name="blue_600">#1E4876</color>
     <color name="blue_800">#163A60</color>
+    <color name="icon_bg">#1F6FDB</color>
     <color name="text_primary">#F1F3F5</color>
     <color name="text_secondary">#A8B3C0</color>
     <color name="text_muted">#7E8A98</color>
