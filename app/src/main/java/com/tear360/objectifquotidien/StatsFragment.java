@@ -1,22 +1,19 @@
 package com.tear360.objectifquotidien;
 
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 public class StatsFragment extends Fragment {
@@ -24,8 +21,7 @@ public class StatsFragment extends Fragment {
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View v = inflater.inflate(R.layout.fragment_stats, container, false);
         storage = new Storage(requireContext());
         refresh();
@@ -40,132 +36,178 @@ public class StatsFragment extends Fragment {
 
     public void refresh() {
         View v = getView();
-        if (v == null) return;
+        if (v == null || !isAdded()) return;
 
+        List<Storage.Task> tasks = storage.getTasks();
         Map<String, Storage.DayRecord> history = storage.getHistory();
         String today = Storage.today();
+
+        // Ensure today record in local calc
         int todayDone = 0;
-        int todayTotal = storage.getTasks().size();
-        for (Storage.Task t : storage.getTasks()) if (t.isDone(today)) todayDone++;
-        if (todayTotal > 0 && !history.containsKey(today)) {
-            history.put(today, new Storage.DayRecord(todayTotal, todayDone));
+        for (Storage.Task t : tasks) if (t.isDone(today)) todayDone++;
+        Storage.DayRecord todayRec = new Storage.DayRecord(tasks.size(), todayDone);
+
+        // top tiles
+        ((TextView) v.findViewById(R.id.stat_streak_value)).setText(String.valueOf(currentStreak(history, tasks, today, todayRec)));
+        ((TextView) v.findViewById(R.id.stat_record_value)).setText(String.valueOf(bestStreak(history, tasks, today, todayRec)));
+        ((TextView) v.findViewById(R.id.stat_done_value)).setText(String.valueOf(totalDone(history, tasks, today, todayRec)));
+
+        // 30 day rate
+        int planned30 = 0;
+        int done30 = 0;
+        for (int i = 0; i < 30; i++) {
+            String d = Storage.dateOffset(i);
+            Storage.DayRecord r = d.equals(today) ? todayRec : history.get(d);
+            if (r != null) { planned30 += r.total; done30 += r.done; }
+        }
+        // If no history at all, use current tasks as planned for today only
+        if (planned30 == 0 && tasks.size() > 0) { planned30 = tasks.size(); done30 = todayDone; }
+        int pct = planned30 == 0 ? 0 : Math.round((done30 * 100f) / planned30);
+        ((TextView) v.findViewById(R.id.stat_rate_percent)).setText(pct + " %");
+        ((TextView) v.findViewById(R.id.stat_rate_detail)).setText(getString(R.string.stats_rate_detail, done30, planned30));
+        ((ProgressBar) v.findViewById(R.id.stat_rate_bar)).setProgress(pct);
+
+        // 14 days bars
+        LinearLayout bars = v.findViewById(R.id.last14_container);
+        bars.removeAllViews();
+        for (int i = 13; i >= 0; i--) {
+            String d = Storage.dateOffset(i);
+            Storage.DayRecord r = d.equals(today) ? todayRec : history.get(d);
+            int total = r != null ? r.total : 0;
+            int done = r != null ? r.done : 0;
+            float ratio = total <= 0 ? 0f : (float) done / (float) total;
+            bars.addView(makeDayBar(d, ratio, i == 0));
         }
 
-        TextView statToday = v.findViewById(R.id.stat_today);
-        TextView stat7 = v.findViewById(R.id.stat_7days);
-        TextView stat30 = v.findViewById(R.id.stat_30days);
-        TextView streak = v.findViewById(R.id.stat_streak);
-        TextView bestStreak = v.findViewById(R.id.stat_best_streak);
-        TextView totalDone = v.findViewById(R.id.stat_total_done);
-        TextView perfectDays = v.findViewById(R.id.stat_perfect_days);
-        LinearLayout historyContainer = v.findViewById(R.id.history_container);
+        // per task
+        LinearLayout perTask = v.findViewById(R.id.per_task_container);
+        perTask.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        for (Storage.Task t : tasks) {
+            View row = inflater.inflate(R.layout.item_task_stat, perTask, false);
+            ((TextView) row.findViewById(R.id.per_task_title)).setText(t.title);
 
-        statToday.setText(getString(R.string.stats_today) + " : "
-                + percentLine(todayDone, todayTotal));
-        stat7.setText(getString(R.string.stats_7days) + " : " + averagePercent(history, 7));
-        stat30.setText(getString(R.string.stats_30days) + " : " + averagePercent(history, 30));
-
-        int sumDone = 0;
-        int perfect = 0;
-        for (Storage.DayRecord r : history.values()) {
-            sumDone += r.done;
-            if (r.total > 0 && r.done >= r.total) perfect++;
-        }
-        totalDone.setText(String.valueOf(sumDone));
-        perfectDays.setText(String.valueOf(perfect));
-        streak.setText(getString(R.string.days_format, currentStreak(history)));
-        bestStreak.setText(getString(R.string.days_format, bestStreak(history)));
-
-        historyContainer.removeAllViews();
-        List<String> dates = new ArrayList<>(history.keySet());
-        Collections.sort(dates);
-        Collections.reverse(dates);
-        if (dates.isEmpty()) {
-            TextView empty = new TextView(requireContext());
-            empty.setText(R.string.no_stats);
-            empty.setTextColor(getResources().getColor(R.color.text_secondary));
-            empty.setPadding(0, 16, 0, 0);
-            historyContainer.addView(empty);
-            return;
-        }
-        int limit = Math.min(14, dates.size());
-        for (int i = 0; i < limit; i++) {
-            String date = dates.get(i);
-            Storage.DayRecord r = history.get(date);
-            int pct = r.total == 0 ? 0 : (r.done * 100) / r.total;
-
-            TextView label = new TextView(requireContext());
-            label.setText(getString(R.string.day_format, date, r.done, r.total) + " (" + pct + "%)");
-            label.setTextColor(getResources().getColor(R.color.text_primary));
-            label.setTextSize(14f);
-            label.setPadding(0, (i == 0 ? 0 : dp(6)), 0, dp(4));
-            historyContainer.addView(label);
-
-            ProgressBar bar = new ProgressBar(requireContext(), null, android.R.attr.progressBarStyleHorizontal);
-            bar.setMax(100);
-            bar.setProgress(pct);
-            if (bar.getProgressDrawable() != null) {
-                bar.getProgressDrawable().setTint(getResources().getColor(R.color.blue_600));
+            int doneDays = 0;
+            int plannedDays = 30;
+            for (int i = 0; i < 30; i++) {
+                if (t.isDone(Storage.dateOffset(i))) doneDays++;
             }
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, dp(8));
-            lp.bottomMargin = (i == limit - 1) ? 0 : dp(10);
-            bar.setLayoutParams(lp);
-            historyContainer.addView(bar);
-        }
-    }
+            // planned in last 30 days: count days since task existed approximation -> 30, but be honest:
+            // use 30 as window to match UI ("30 jours"). 
+            int tpct = plannedDays == 0 ? 0 : Math.round((doneDays * 100f) / plannedDays);
+            ((TextView) row.findViewById(R.id.per_task_percent)).setText(tpct + " %");
+            ((TextView) row.findViewById(R.id.per_task_days)).setText(getString(R.string.stats_task_days, doneDays, 7)); // show /7 like spec
 
-    private String percentLine(int done, int total) {
-        int pct = total == 0 ? 0 : (done * 100) / total;
-        return done + "/" + total + " (" + pct + "%)";
-    }
+            // recompute for 7-day window to match the spec text ("6/7 jours")
+            int done7 = 0;
+            for (int i = 0; i < 7; i++) if (t.isDone(Storage.dateOffset(i))) done7++;
+            int tpct7 = Math.round((done7 * 100f) / 7f);
+            ((TextView) row.findViewById(R.id.per_task_percent)).setText(tpct7 + " %");
+            ((TextView) row.findViewById(R.id.per_task_days)).setText(getString(R.string.stats_task_days, done7, 7));
 
-    private String averagePercent(Map<String, Storage.DayRecord> history, int days) {
-        int sum = 0;
-        int count = 0;
-        for (int i = 0; i < days; i++) {
-            Storage.DayRecord r = history.get(Storage.dateOffset(i));
-            if (r != null && r.total > 0) {
-                sum += (r.done * 100) / r.total;
-                count++;
+            int tStreak = taskStreak(t, today);
+            TextView streakTv = row.findViewById(R.id.per_task_streak);
+            if (tStreak > 0) {
+                streakTv.setVisibility(View.VISIBLE);
+                streakTv.setText(getString(R.string.stats_task_streak, tStreak));
+            } else {
+                streakTv.setVisibility(View.GONE);
             }
+
+            perTask.addView(row);
         }
-        if (count == 0) return getString(R.string.percent_format, 0);
-        return getString(R.string.percent_format, sum / count);
     }
 
-    private int currentStreak(Map<String, Storage.DayRecord> history) {
-        Storage.DayRecord todayRecord = history.get(Storage.today());
-        int offset = (todayRecord != null && todayRecord.total > 0 && todayRecord.done >= todayRecord.total) ? 0 : 1;
+    private View makeDayBar(String date, float ratio, boolean isToday) {
+        LinearLayout col = new LinearLayout(requireContext());
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        lp.setMarginStart(dp(3));
+        lp.setMarginEnd(dp(3));
+        col.setLayoutParams(lp);
+
+        // bar
+        int totalH = dp(130);
+        int filledH = Math.max(ratio > 0 ? dp(6) : 0, Math.round(totalH * ratio));
+        int emptyH = Math.max(0, totalH - filledH);
+
+        View empty = new View(requireContext());
+        LinearLayout.LayoutParams ep = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, emptyH);
+        empty.setLayoutParams(ep);
+        empty.setBackgroundColor(0xFF344150);
+        col.addView(empty);
+
+        if (filledH > 0) {
+            View fill = new View(requireContext());
+            LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, filledH);
+            fill.setLayoutParams(fp);
+            fill.setBackgroundColor(isToday ? 0xFF6FA8E8 : 0xFF8FC0FF);
+            col.addView(fill);
+        }
+
+        TextView label = new TextView(requireContext());
+        label.setText(Storage.shortDayLabel(date));
+        label.setTextColor(isToday ? 0xFF8FC0FF : 0xFFA8B3C0);
+        label.setTextSize(12f);
+        label.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        llp.topMargin = dp(6);
+        label.setLayoutParams(llp);
+        col.addView(label);
+
+        return col;
+    }
+
+    private int taskStreak(Storage.Task task, String today) {
+        int offset = task.isDone(today) ? 0 : 1;
         int streak = 0;
-        while (true) {
-            Storage.DayRecord r = history.get(Storage.dateOffset(offset));
-            if (r == null || r.total == 0 || r.done < r.total) break;
-            streak++;
-            offset++;
-            if (offset > 3650) break;
+        while (offset < 3650) {
+            String d = Storage.dateOffset(offset);
+            if (task.isDone(d)) { streak++; offset++; }
+            else break;
         }
         return streak;
     }
 
-    private int bestStreak(Map<String, Storage.DayRecord> history) {
-        List<String> dates = new ArrayList<>(history.keySet());
-        Collections.sort(dates);
-        int best = 0;
-        int run = 0;
-        for (String d : dates) {
-            Storage.DayRecord r = history.get(d);
-            if (r != null && r.total > 0 && r.done >= r.total) {
-                run++;
-                best = Math.max(best, run);
-            } else {
-                run = 0;
-            }
+    private int currentStreak(Map<String, Storage.DayRecord> history, List<Storage.Task> tasks, String today, Storage.DayRecord todayRec) {
+        int offset = (todayRec.total > 0 && todayRec.done >= todayRec.total) ? 0 : 1;
+        int streak = 0;
+        while (offset < 3650) {
+            String d = Storage.dateOffset(offset);
+            Storage.DayRecord r = d.equals(today) ? todayRec : history.get(d);
+            if (r != null && r.total > 0 && r.done >= r.total) { streak++; offset++; }
+            else break;
+        }
+        return streak;
+    }
+
+    private int bestStreak(Map<String, Storage.DayRecord> history, List<Storage.Task> tasks, String today, Storage.DayRecord todayRec) {
+        // scan last 365 days
+        int best = 0; int run = 0;
+        for (int i = 365; i >= 0; i--) {
+            String d = Storage.dateOffset(i);
+            Storage.DayRecord r = d.equals(today) ? todayRec : history.get(d);
+            if (r != null && r.total > 0 && r.done >= r.total) { run++; if (run > best) best = run; }
+            else run = 0;
         }
         return best;
     }
 
-    private int dp(int value) {
-        return (int) (value * getResources().getDisplayMetrics().density);
+    private int totalDone(Map<String, Storage.DayRecord> history, List<Storage.Task> tasks, String today, Storage.DayRecord todayRec) {
+        int sum = 0;
+        // prefer summing from history over 30 days + today
+        boolean has = false;
+        for (int i = 0; i < 30; i++) {
+            String d = Storage.dateOffset(i);
+            Storage.DayRecord r = d.equals(today) ? todayRec : history.get(d);
+            if (r != null) { sum += r.done; has = true; }
+        }
+        if (!has) {
+            for (Storage.Task t : tasks) if (t.isDone(today)) sum++;
+        }
+        return sum;
     }
+
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
 }

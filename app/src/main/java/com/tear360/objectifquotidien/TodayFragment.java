@@ -1,24 +1,17 @@
 package com.tear360.objectifquotidien;
 
-import android.app.AlertDialog;
 import android.graphics.Paint;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
-import android.widget.EditText;
-import android.widget.ImageButton;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-
-import com.google.android.material.button.MaterialButton;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -28,32 +21,26 @@ import java.util.Locale;
 public class TodayFragment extends Fragment {
     private Storage storage;
     private String today;
-    private LinearLayout tasksContainer;
-    private TextView emptyText;
+    private RingProgressView ring;
+    private TextView ringCenter;
     private TextView dateText;
-    private TextView progressPercent;
-    private TextView progressCount;
-    private ProgressBar progressBar;
+    private TextView summaryText;
+    private TextView streakText;
+    private LinearLayout tasksContainer;
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View v = inflater.inflate(R.layout.fragment_today, container, false);
         storage = new Storage(requireContext());
         today = Storage.today();
 
-        dateText = v.findViewById(R.id.date_text);
-        progressPercent = v.findViewById(R.id.progress_percent);
-        progressCount = v.findViewById(R.id.progress_count);
-        progressBar = v.findViewById(R.id.progress_bar);
-        emptyText = v.findViewById(R.id.empty_text);
-        tasksContainer = v.findViewById(R.id.tasks_container);
-
-        dateText.setText(new SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRENCH).format(new Date()));
-
-        MaterialButton addButton = v.findViewById(R.id.add_button);
-        addButton.setOnClickListener(w -> showAddDialog());
+        ring = v.findViewById(R.id.ring_progress);
+        ringCenter = v.findViewById(R.id.ring_center_text);
+        dateText = v.findViewById(R.id.today_date);
+        summaryText = v.findViewById(R.id.today_summary);
+        streakText = v.findViewById(R.id.today_streak);
+        tasksContainer = v.findViewById(R.id.today_tasks_container);
 
         refresh();
         return v;
@@ -63,55 +50,54 @@ public class TodayFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (storage != null) {
-            String now = Storage.today();
-            if (!now.equals(today)) {
-                today = now;
-                if (dateText != null) {
-                    dateText.setText(new SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRENCH).format(new Date()));
-                }
-            }
+            today = Storage.today();
             refresh();
         }
     }
 
     public void refresh() {
-        if (getView() == null || !isAdded()) return;
+        if (!isAdded() || getView() == null) return;
+        today = Storage.today();
+
+        // Date in French with capitalized first letter: "Vendredi 1 janvier 2027"
+        String d = new SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRENCH).format(new Date());
+        if (d.length() > 0) d = d.substring(0, 1).toUpperCase(Locale.FRENCH) + d.substring(1);
+        dateText.setText(d);
+
         List<Storage.Task> tasks = storage.getTasks();
         int done = 0;
         for (Storage.Task t : tasks) if (t.isDone(today)) done++;
-        int percent = tasks.isEmpty() ? 0 : (done * 100) / tasks.size();
-        progressBar.setProgress(percent);
-        progressPercent.setText(getString(R.string.percent_format, percent));
-        progressCount.setText(done + " / " + tasks.size() + " objectif" + (tasks.size() > 1 ? "s" : ""));
-        emptyText.setVisibility(tasks.isEmpty() ? View.VISIBLE : View.GONE);
-        tasksContainer.removeAllViews();
+        int total = tasks.size();
+        int remaining = Math.max(0, total - done);
 
+        ring.setProgress(done, total);
+        ringCenter.setText(getString(R.string.today_done_count, done, total));
+        summaryText.setText(getString(R.string.today_summary, done, total, remaining));
+
+        int streak = currentStreak();
+        if (streak <= 0) streakText.setText(R.string.today_streak_empty);
+        else streakText.setText(getString(R.string.today_streak_running, streak));
+
+        tasksContainer.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (Storage.Task task : tasks) {
-            View row = inflater.inflate(R.layout.item_task, tasksContainer, false);
-            CheckBox checkbox = row.findViewById(R.id.task_checkbox);
+            View row = inflater.inflate(R.layout.item_today_task, tasksContainer, false);
+            CheckBox cb = row.findViewById(R.id.task_checkbox);
             TextView title = row.findViewById(R.id.task_title);
-            ImageButton delete = row.findViewById(R.id.delete_button);
+            TextView sub = row.findViewById(R.id.task_subtitle);
 
-            checkbox.setChecked(task.isDone(today));
             title.setText(task.title);
-            applyDoneStyle(title, checkbox.isChecked());
+            sub.setText(task.frequency);
+            cb.setOnCheckedChangeListener(null);
+            cb.setChecked(task.isDone(today));
+            applyDoneStyle(title, cb.isChecked());
 
-            checkbox.setOnCheckedChangeListener((button, checked) -> {
+            cb.setOnCheckedChangeListener((button, checked) -> {
                 storage.toggleTask(task.id, today, checked);
-                applyDoneStyle(title, checked);
                 refresh();
             });
-            delete.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.delete)
-                    .setMessage(R.string.delete_confirm)
-                    .setPositiveButton(R.string.delete, (d, w) -> {
-                        storage.deleteTask(task.id);
-                        refresh();
-                    })
-                    .setNegativeButton(R.string.cancel, null)
-                    .show());
 
+            row.setOnClickListener(v -> cb.toggle());
             tasksContainer.addView(row);
         }
     }
@@ -126,24 +112,27 @@ public class TodayFragment extends Fragment {
         }
     }
 
-    private void showAddDialog() {
-        EditText input = new EditText(requireContext());
-        input.setHint(R.string.task_hint);
-        input.setSingleLine(true);
-        input.setPadding(48, 32, 48, 16);
+    private int currentStreak() {
+        // streak of days where all tasks were completed (perfect days)
+        java.util.Map<String, Storage.DayRecord> history = storage.getHistory();
+        // ensure today snapshot exists in memory for calculation
+        List<Storage.Task> tasks = storage.getTasks();
+        int todayDone = 0;
+        for (Storage.Task t : tasks) if (t.isDone(today)) todayDone++;
+        Storage.DayRecord todayRec = new Storage.DayRecord(tasks.size(), todayDone);
 
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.add_task)
-                .setView(input)
-                .setPositiveButton(R.string.add, (d, w) -> {
-                    String text = input.getText().toString().trim();
-                    if (!TextUtils.isEmpty(text)) {
-                        storage.addTask(text);
-                        refresh();
-                    }
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
-        input.requestFocus();
+        int offset = 0;
+        // if today not perfect, start counting from yesterday
+        if (!(todayRec.total > 0 && todayRec.done >= todayRec.total)) offset = 1;
+        int streak = 0;
+        while (true) {
+            String d = Storage.dateOffset(offset);
+            Storage.DayRecord r = d.equals(today) ? todayRec : history.get(d);
+            if (r == null || r.total <= 0 || r.done < r.total) break;
+            streak++;
+            offset++;
+            if (offset > 3650) break;
+        }
+        return streak;
     }
 }

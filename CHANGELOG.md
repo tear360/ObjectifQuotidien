@@ -1,4 +1,11 @@
-# Changelog
+﻿# Changelog
+
+## v2.0.0
+- Refonte complète de l'interface en thème sombre (Material 3, fond noir, accents bleus)
+- Onglet « Aujourd'hui » : carte résumé bleu foncé avec anneau de progression, date, compteur, liste des tâches à cocher
+- Onglet « Tâches » : gestion des tâches (ajouter/modifier/supprimer) avec bouton +
+- Onglet « Stats » : jours de suite, record, tâches faites, taux 30 jours, barres 14 jours, stats par tâche
+- Données de démonstration au premier lancement pour visualiser l'interface
 
 ## v1.2.1
 - Correction du crash au démarrage de la v1.1.0 (`ClassCastException` sur le bouton d'ajout)
