@@ -62,7 +62,7 @@ public class StatsFragment extends Fragment {
         }
         // If no history at all, use current tasks as planned for today only
         if (planned30 == 0 && tasks.size() > 0) { planned30 = tasks.size(); done30 = todayDone; }
-        int pct = planned30 == 0 ? 0 : Math.round((done30 * 100f) / planned30);
+        int pct = planned30 == 0 ? 0 : (int) ((done30 * 100f) / planned30);
         ((TextView) v.findViewById(R.id.stat_rate_percent)).setText(pct + " %");
         ((TextView) v.findViewById(R.id.stat_rate_detail)).setText(getString(R.string.stats_rate_detail, done30, planned30));
         ((ProgressBar) v.findViewById(R.id.stat_rate_bar)).setProgress(pct);
@@ -101,7 +101,7 @@ public class StatsFragment extends Fragment {
             // recompute for 7-day window to match the spec text ("6/7 jours")
             int done7 = 0;
             for (int i = 0; i < 7; i++) if (t.isDone(Storage.dateOffset(i))) done7++;
-            int tpct7 = Math.round((done7 * 100f) / 7f);
+            int tpct7 = (int) ((done7 * 100f) / 7f);
             ((TextView) row.findViewById(R.id.per_task_percent)).setText(tpct7 + " %");
             ((TextView) row.findViewById(R.id.per_task_days)).setText(getString(R.string.stats_task_days, done7, 7));
 
